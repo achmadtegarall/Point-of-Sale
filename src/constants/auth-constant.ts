@@ -21,10 +21,9 @@ export const INITIAL_STATE_PROFILE = {
 
 export const INITIAL_CREATE_USER_FORM = {
   name: '',
-  role: '',
-  avatar_url: '',
   email: '',
   password: '',
+  confirmPassword: '',
 };
 
 export const INITIAL_STATE_CREATE_USER = {
@@ -61,6 +60,10 @@ export const ROLE_LIST = [
   {
     value: 'cashier',
     label: 'Cashier',
+  },
+  {
+    value: 'customer',
+    label: 'Customer',
   },
 ];
 

@@ -42,6 +42,13 @@ export const SIDEBAR_MENU_LIST = {
             icon: Album
         },
     ],
+    customer: [
+        {
+            title: "Order",
+            url: "/order",
+            icon: Album
+        },
+    ],
 }
 
 export type SidebarMenuKey = keyof typeof SIDEBAR_MENU_LIST;

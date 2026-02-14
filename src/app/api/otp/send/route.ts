@@ -25,20 +25,25 @@ export async function POST(req: Request) {
 
         if (!userId) return NextResponse.json({ error: 'userId wajib' }, { status: 400 });
 
-        const supabase = await createClient();
+        const supabase = await createClient({ isAdmin: true });
 
-        const { data: profile, error: pErr } = await supabase
-            .from('profiles')
-            .select('phone')
-            .eq('id', userId)
-            .single()
+        console.log('[OTP] Sending OTP for userId:', userId);
 
+        // Fetch user from Auth Admin to get metadata
+        const { data: { user }, error: uErr } = await supabase.auth.admin.getUserById(userId);
 
-        if (pErr || !profile?.phone) {
-            return NextResponse.json({ error: 'Nomor WA belum ada di profil' }, { status: 400 });
+        if (uErr || !user) {
+            console.error('[OTP] Get User Error:', uErr);
+            return NextResponse.json({ error: 'User tidak ditemukan' }, { status: 400 });
         }
 
-        const phone = normalizePhone(profile.phone);
+        const phone = normalizePhone(user.user_metadata?.phone || '');
+        
+        if (!phone) console.error('[OTP] No phone number found in metadata for user:', userId);
+
+        if (!phone) {
+            return NextResponse.json({ error: 'Nomor WA belum ada di profil' }, { status: 400 });
+        }
 
         if (!phone || !userId) {
             return NextResponse.json({ error: "Phone and User ID are required" }, { status: 400 })
@@ -64,28 +69,32 @@ export async function POST(req: Request) {
         await supabase.from("otp_codes").insert({
             user_id: userId,
             phone,
-            code_hash: codeHash,
             expires_at: expires.toUTCString(),
         })
 
         const text = `Your OTP code is ${code}. It will expire in 5 minutes. Do not share this code with anyone.`;
+
+        const payload = {
+            messaging_product: "whatsapp",
+            recipient_type: "individual",
+            to: phone,
+            type: "text",
+            text: { body: text }
+        };
+        console.log('[OTP] Sending payload to 360:', JSON.stringify(payload));
+
         const resp = await fetch(process.env.WHATSAPP_360_BASE_URL!, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 "D360-API-KEY": process.env.WHATSAPP_360_TOKEN!
             },
-            body: JSON.stringify({
-                messaging_product: "whatsapp",
-                recipient_type: "individual",
-                to: phone,
-                type: "text",
-                text: { body: text }
-            })
+            body: JSON.stringify(payload)
         })
 
         if (!resp.ok) {
             const errText = await resp.text();
+            console.error('[OTP] 360 API Error:', resp.status, errText);
             return NextResponse.json({ error: `Failed to send OTP: ${errText}` }, { status: 502 })
         }
 

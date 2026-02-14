@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import FormInput from "@/components/common/form-input";
 import { Button } from "@/components/ui/button";
 import {
@@ -72,7 +74,13 @@ export default function Login() {
               label="Password"
               placeholder="******"
             />
-            <Button type="submit">{isPendingLogin ? <Loader2 className="animate-spin" />: 'Login'}</Button>
+            <Button className="w-full" type="submit">{isPendingLogin ? <Loader2 className="animate-spin" />: 'Login'}</Button>
+            <div className="text-center text-sm">
+              Don&apos;t have an account?{" "}
+              <Link href="/register" className="underline hover:text-primary">
+                Register
+              </Link>
+            </div>
           </form>
         </Form>
       </CardContent>

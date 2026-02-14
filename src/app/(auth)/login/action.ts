@@ -34,6 +34,7 @@ export async function login(prevState: AuthFormState, formData: FormData | null)
     const { error, data: { user } } = await supabase.auth.signInWithPassword(validatedFields.data)
 
     if (error) {
+        console.error('Supabase signInWithPassword error:', error);
         return {
             status: "error",
             errors: {
@@ -57,5 +58,5 @@ export async function login(prevState: AuthFormState, formData: FormData | null)
 
     revalidatePath('/', 'layout');
     // redirect('/');
-    redirect("/otp?next=/");
+    redirect('/');
 }

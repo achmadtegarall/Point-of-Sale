@@ -30,16 +30,27 @@ export async function updateSession(request: NextRequest) {
         data: { user }
     } = await supabase.auth.getUser()
 
-    if (!user && request.nextUrl.pathname !== '/login') {
+    if (!user && !request.nextUrl.pathname.startsWith('/login') && !request.nextUrl.pathname.startsWith('/register')) {
         const url = request.nextUrl.clone();
         url.pathname = '/login';
-        return NextResponse.redirect(url);
+        const redirectResponse = NextResponse.redirect(url);
+        // Copy cookies from supabaseResponse to preserve session
+        const allCookies = supabaseResponse.cookies.getAll();
+        allCookies.forEach((cookie) => {
+            redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+        })
+        return redirectResponse;
     }
 
     if (user && request.nextUrl.pathname === '/login') {
         const url = request.nextUrl.clone();
         url.pathname = '/';
-        return NextResponse.redirect(url);
+        const redirectResponse = NextResponse.redirect(url);
+        const allCookies = supabaseResponse.cookies.getAll();
+        allCookies.forEach((cookie) => {
+            redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+        })
+        return redirectResponse;
     }
 
 
